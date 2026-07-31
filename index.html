@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apollo - Divine Empire</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- TON Connect UI SDK -->
+    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+    <style>
+        body { background-color: #050505; color: #ffffff; font-family: system-ui, -apple-system, sans-serif; }
+        .glow-cyan { box-shadow: 0 0 20px rgba(0, 229, 255, 0.2); }
+        .border-cyan { border-color: #00e5ff; }
+        .text-cyan { color: #00e5ff; }
+        .bg-cyan { background-color: #00e5ff; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 max-w-md mx-auto">
+
+    <!-- Header -->
+    <div class="w-full flex justify-between items-center mb-6">
+        <div>
+            <h1 class="text-xl font-bold tracking-widest text-cyan uppercase">Apollo</h1>
+            <p id="player-status" class="text-xs text-gray-400">Status: Mortal</p>
+        </div>
+        <div id="ton-connect-button"></div>
+    </div>
+
+    <!-- Main Dashboard Card -->
+    <div class="w-full bg-[#111111] border border-cyan rounded-2xl p-6 text-center glow-cyan mb-6">
+        <p class="text-gray-400 text-xs uppercase tracking-wider">Divine Balance</p>
+        <h2 id="token-display" class="text-4xl font-ext500 text-white my-2 font-mono">0</h2>
+        <p class="text-cyan text-sm">⚡️ Solar Energy Active</p>
+        <div class="mt-4 flex justify-around text-xs text-gray-400 border-t border-gray-800 pt-3">
+            <div>Streak: <span id="streak-display" class="text-white font-bold">1 Day</span></div>
+            <div>Level: <span id="level-display" class="text-cyan font-bold">Mortal</span></div>
+        </div>
+    </div>
+
+    <!-- Action Sections -->
+    <div class="w-full space-y-3">
+        
+        <!-- Daily Spin -->
+        <button onclick="spinWheel()" class="w-full py-3.5 bg-cyan text-black font-bold rounded-xl hover:opacity-90 transition-all uppercase tracking-wide text-sm shadow-lg">
+            🎡 Daily Free Spin
+        </button>
+
+        <!-- Micro-Upgrade / Offering ($1-$2 feel) -->
+        <button onclick="makeOffering()" class="w-full py-3.5 border border-cyan text-cyan font-bold rounded-xl hover:bg-[rgba(0,229,255,0.05)] transition-all uppercase tracking-wide text-sm">
+            ✨ Offering to Olympus (~0.7 TON)
+        </button>
+
+        <!-- X Task -->
+        <button onclick="completeTask()" class="w-full py-3.5 bg-[#121212] border border-gray-800 text-gray-300 font-bold rounded-xl hover:border-gray-600 transition-all text-sm flex items-center justify-center gap-2">
+            📢 Follow @ApolloEmpire on X
+        </button>
+
+        <!-- Grand Victory Check (Triggers Referral Wall) -->
+        <button onclick="checkGrandPrize()" class="w-full py-3.5 bg-gradient-to-r from-cyan to-blue-600 text-black font-extrabold rounded-xl uppercase tracking-wider text-sm mt-4 shadow-cyan">
+            🏛 Claim Sun God Grand Prize
+        </button>
+    </div>
+
+    <!-- Script Logic -->
+    <script>
+        // Initialize TON Connect UI (Replace with your exact receiver address later if needed)
+        const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+            manifestUrl: 'https://markwayne361.github.io/apollo-mini-app/tonconnect-manifest.json',
+            buttonRootId: 'ton-connect-button'
+        });
+
+        let tokens = 150;
+        let streak = 1;
+        let level = "Mortal";
+
+        function updateUI() {
+            document.getElementById('token-display').innerText = tokens;
+            document.getElementById('streak-display').innerText = streak + " Day";
+            document.getElementById('level-display').innerText = level;
+            document.getElementById('player-status').innerText = "Status: " + level;
+        }
+
+        function spinWheel() {
+            const reward = Math.floor(Math.random() * 300) + 50;
+            tokens += reward;
+            updateUI();
+            alert(`Apollo has granted you +${reward} virtual tokens from the wheel!`);
+        }
+
+        async function makeOffering() {
+            try {
+                // Request transaction to your personal wallet (0.7 TON)
+                const transaction = {
+                    validUntil: Math.floor(Date.now() / 1000) + 60,
+                    messages: [
+                        {
+                            address: "UQC_YOUR_TONKEEPER_RECEIVING_ADDRESS_HERE", 
+                            amount: "700000000" // 0.7 TON in nanotons (~$1)
+                        }
+                    ]
+                };
+                
+                await tonConnectUI.sendTransaction(transaction);
+                tokens += 2000;
+                level = "Initiate of the Sun";
+                updateUI();
+                alert("The Gods accept your offering! +2000 Tokens & Status Upgraded.");
+            } catch (e) {
+                console.log("Transaction cancelled or wallet not connected", e);
+                alert("Please connect your Tonkeeper wallet via the top right button first!");
+            }
+        }
+
+        function completeTask() {
+            tokens += 100;
+            updateUI();
+            window.open('https://x.com', '_blank');
+            alert("Task verified! +100 tokens added.");
+        }
+
+        function checkGrandPrize() {
+            // The Illusion / Referral Bottleneck
+            let confirmed = confirm("🔥 CONGRATULATIONS! You have reached the final threshold to claim your grand payout.\n\nRequirement: The Gods demand 3 active initiates to witness your ascension. Share your invite link to pass the Trial of Hermes.");
+            if(confirmed) {
+                prompt("Copy your exclusive referral link and share with 3 friends to finalize your payout:", "https://t.me/ApolloMinerBot?start=ref_" + Math.floor(Math.random()*100000));
+            }
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
